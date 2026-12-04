@@ -1,13 +1,29 @@
 package org.example;
 import java.io.File;
 import java.util.Scanner;
+import java.io.IOException;
+import javax.crypto.*;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.PBEKeySpec;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.spec.KeySpec;
+import java.security.InvalidAlgorithmParameterException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.security.spec.InvalidKeySpecException;
 
 public class Main {
-    public static void main(String[] args) {
-        menu();
-    }
+    // creating the secret key and salt. both are finals due to not needing to change their values.
+    private static final String SECRET_KEY = "superdupersecret-keythatnobodywill-everguess"; // key
+    private static final String SALT = "superduperawesome-secretsalt-thatnobodywill-evercrack!!!!"; // salt
 
-    public static void menu() {
+    // menu / main
+    public static void main(String [] args) {
         Scanner keyboard = new Scanner(System.in);
 
         String inputString = "";
@@ -15,30 +31,78 @@ public class Main {
         boolean isActive = true;
 
         while (isActive) {
-            System.out.println("Encryption menu \n 1. Encrypt \n 2. Decrypt \n 3. Exit");
-            choice = keyboard.nextInt();
-            keyboard.nextLine();
 
-            if (choice == 1) {
-                System.out.println("You have chosen encryption.");
+            System.out.println("\nEncryption menu \n 1. Encrypt \n 2. Decrypt \n 3. Exit");
 
-            } else if (choice == 2) {
-                System.out.println("You have chosen decryption. Type what you want to be decrypted");
-                inputString = keyboard.nextLine();
+            if (keyboard.hasNextInt()) { // error checking, doesnt allow user to input anything but a number.
+                                        // checks for an int, and if its not, it will not go into the loop nor crash (hopefully :D)
 
-            } else if (choice == 3) {
-                System.out.println("Exiting...");
-                isActive = false;
+                choice = keyboard.nextInt();
+                keyboard.nextLine();
+
+                if (choice == 1) {
+                    System.out.println("You have chosen encryption.");
+                    System.out.println("Type the name of the file you wish to encrypt below");
+
+                    String chosenFileName = keyboard.nextLine();
+                    File fileName = new File(chosenFileName); // need to work on creating an error handle here
+                    // idea is to have it search for a file with the input name, if it doesnt find it, it'll return and ask
+                    // the user to reenter the name and check their spelling and whatnot. this is to avoid the users
+                    // unintentionally crashing the program. mistypes are a common thing
+
+                } else if (choice == 2) {
+                    System.out.println("You have chosen decryption. Type what you want to be decrypted");
+                    System.out.println("Type the name of the file you wish to decrypt below");
+
+                    String chosenFileName = keyboard.nextLine();
+                    File fileName = new File(chosenFileName);
+
+                    // again same idea would be implemented down here.
+
+                } else if (choice == 3) {
+                    System.out.println("Exiting...");
+                    isActive = false;
+
+                } else {
+                    System.out.println("\nInvalid input.\n");
+                }
+
             } else {
-                System.out.println("\nInvalid input.\n");
+                System.out.println("Please enter a number.");
+                keyboard.nextLine(); // clears the invalid input
             }
         }
     }
+
+
+    public static String encrypt(String inputString) throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException, InvalidAlgorithmParameterException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException {
+        // creating the byte array
+        try {
+        byte[] iv = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+        IvParameterSpec ivspec = new IvParameterSpec(iv);
+
+        // generating the secret key with the secret key factory method bundled with the javax imports
+        SecretKeyFactory keyfact = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+        // creation of the keyspec / key specification (A (transparent) specification of the key material that constitutes a cryptographic key.) -- https://docs.oracle.com/javase/8/docs/api/java/security/spec/KeySpec.html has this definition
+        KeySpec spec = new PBEKeySpec(SECRET_KEY.toCharArray(), SALT.getBytes(), 65536, 256);
+        // takes the password and salt information stored in spec and uses the secret key factory to generate a secret key
+        SecretKey tmp = keyfact.generateSecret(spec);
+        // takes the generated key and converts it into a format that Java's AES encryption system can understand.
+        SecretKeySpec secretKey = new SecretKeySpec(tmp.getEncoded(), "AES");
+
+        // creating a cipher object
+        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+        // initialising the cipher for encryption
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey, ivspec);
+
+        return Base64.getEncoder().encodeToString(
+                cipher.doFinal(inputString.getBytes(StandardCharsets.UTF_8)));
+    }
+        // catching the error if encryption fails. this again avoids the entire program from just crashing and breaking on the user.
+    catch (Exception e) {
+        System.out.println("Error during encryption: " + e.toString()); // error message
+        return null; // return nothing as a result.
+        }
+    }
 }
-
-
-
-
-
-
 
