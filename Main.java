@@ -17,16 +17,17 @@ import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 
+// creating the secret key and salt. both are finals due to not needing to change their values.
+// remember to keep privates outside of the main class , fixed the error with the encryption part.
+        private static final String SECRET_KEY = "superdupersecret-keythatnobodywill-everguess"; // key
+        private static final String SALT = "superduperawesome-secretsalt-thatnobodywill-evercrack!!!!"; // salt
+
 public class Main {
-    // creating the secret key and salt. both are finals due to not needing to change their values.
-    private static final String SECRET_KEY = "superdupersecret-keythatnobodywill-everguess"; // key
-    private static final String SALT = "superduperawesome-secretsalt-thatnobodywill-evercrack!!!!"; // salt
 
     // menu / main
-    public static void main(String [] args) {
+    public static void main(String [] args) throws IOException {
         Scanner keyboard = new Scanner(System.in);
 
-        String inputString = "";
         int choice;
         boolean isActive = true;
 
@@ -45,7 +46,36 @@ public class Main {
                     System.out.println("Type the name of the file you wish to encrypt below");
 
                     String chosenFileName = keyboard.nextLine();
-                    File fileName = new File(chosenFileName); // need to work on creating an error handle here
+                    File fileName = new File(chosenFileName);
+
+                    // check whether the file actually exists or not
+                    if (!fileName.exists() || !fileName.isFile()) {
+
+                        System.out.println("File not found. Please check the filename.");
+                        // testing if it ends in txt or not again just to catch any errors that are very common for users
+                    } else if (!chosenFileName.toLowerCase().endsWith(".txt")) {
+
+                        System.out.println("Please select a txt file.");
+
+                    } else {
+
+                        // read the file
+                        Scanner fileReader = new Scanner(fileName);
+
+                        String inputString = ""; // string to store all the text from the file
+
+                        // while loop that transfers the text from the file to input string so i can use it for the encryption
+                        while (fileReader.hasNextLine()) {
+
+                            inputString = inputString + fileReader.nextLine();
+
+                            if (fileReader.hasNextLine()) {
+                                inputString = inputString + "\n";
+                            }
+                        }
+                    }
+                }
+                    // need to work on creating an error handle here
                     // idea is to have it search for a file with the input name, if it doesnt find it, it'll return and ask
                     // the user to reenter the name and check their spelling and whatnot. this is to avoid the users
                     // unintentionally crashing the program. mistypes are a common thing
@@ -104,5 +134,5 @@ public class Main {
         return null; // return nothing as a result.
         }
     }
-}
+
 
