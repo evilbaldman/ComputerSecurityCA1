@@ -25,7 +25,7 @@ public class Main {
     private static final String SALT = "superduperawesome-secretsalt-thatnobodywill-evercrack!!!!"; // salt
 
     // menu / main
-    public static void main(String [] args) throws IOException {
+    public static void main(String [] args) throws IOException, InvalidAlgorithmParameterException, NoSuchPaddingException, IllegalBlockSizeException, NoSuchAlgorithmException, InvalidKeySpecException, BadPaddingException, InvalidKeyException {
         Scanner keyboard = new Scanner(System.in);
 
         int choice;
@@ -62,18 +62,28 @@ public class Main {
                     } else {
 
                         // read the file
-                        Scanner fileReader = new Scanner(fileName, StandardCharsets.UTF_8);
+                        Scanner fileReader = new Scanner(fileName);
+                        // decided against using the standardcharsets.utf_8 thing, as i dont think its really necessary
 
-                        String inputString = ""; // string to store all the text from the file
+                        String inputString = "";
 
-                        // while loop that transfers the text from the file to input string so i can use it for the encryption
                         while (fileReader.hasNextLine()) {
-
                             inputString = inputString + fileReader.nextLine();
 
                             if (fileReader.hasNextLine()) {
                                 inputString = inputString + "\n";
                             }
+                        }
+
+                        String encryptedText = encrypt(inputString);
+
+                        // making sure its not null.
+                        if (encryptedText != null) {
+                            System.out.println("\n Raw text:");
+                            System.out.println(inputString);
+
+                            System.out.println("\n Encrypted text:");
+                            System.out.println(encryptedText);
                         }
                     }
 
