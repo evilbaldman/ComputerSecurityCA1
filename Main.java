@@ -1,4 +1,5 @@
 package org.example;
+
 import java.io.File;
 import java.util.Scanner;
 import java.io.IOException;
@@ -17,12 +18,11 @@ import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 
-// creating the secret key and salt. both are finals due to not needing to change their values.
-// remember to keep privates outside of the main class , fixed the error with the encryption part.
-        private static final String SECRET_KEY = "superdupersecret-keythatnobodywill-everguess"; // key
-        private static final String SALT = "superduperawesome-secretsalt-thatnobodywill-evercrack!!!!"; // salt
 
 public class Main {
+    // creating the secret key and salt. both are finals due to not needing to change their values.
+    private static final String SECRET_KEY = "superdupersecret-keythatnobodywill-everguess"; // key
+    private static final String SALT = "superduperawesome-secretsalt-thatnobodywill-evercrack!!!!"; // salt
 
     // menu / main
     public static void main(String [] args) throws IOException {
@@ -36,12 +36,13 @@ public class Main {
             System.out.println("\nEncryption menu \n 1. Encrypt \n 2. Decrypt \n 3. Exit");
 
             if (keyboard.hasNextInt()) { // error checking, doesnt allow user to input anything but a number.
-                                        // checks for an int, and if its not, it will not go into the loop nor crash (hopefully :D)
+                // checks for an int, and if its not, it will not go into the loop nor crash (hopefully :D)
 
                 choice = keyboard.nextInt();
                 keyboard.nextLine();
 
                 if (choice == 1) {
+
                     System.out.println("You have chosen encryption.");
                     System.out.println("Type the name of the file you wish to encrypt below");
 
@@ -52,6 +53,7 @@ public class Main {
                     if (!fileName.exists() || !fileName.isFile()) {
 
                         System.out.println("File not found. Please check the filename.");
+
                         // testing if it ends in txt or not again just to catch any errors that are very common for users
                     } else if (!chosenFileName.toLowerCase().endsWith(".txt")) {
 
@@ -60,7 +62,7 @@ public class Main {
                     } else {
 
                         // read the file
-                        Scanner fileReader = new Scanner(fileName);
+                        Scanner fileReader = new Scanner(fileName, StandardCharsets.UTF_8);
 
                         String inputString = ""; // string to store all the text from the file
 
@@ -74,13 +76,14 @@ public class Main {
                             }
                         }
                     }
-                }
+
                     // need to work on creating an error handle here
                     // idea is to have it search for a file with the input name, if it doesnt find it, it'll return and ask
                     // the user to reenter the name and check their spelling and whatnot. this is to avoid the users
                     // unintentionally crashing the program. mistypes are a common thing
 
                 } else if (choice == 2) {
+
                     System.out.println("You have chosen decryption. Type what you want to be decrypted");
                     System.out.println("Type the name of the file you wish to decrypt below");
 
@@ -90,19 +93,25 @@ public class Main {
                     // again same idea would be implemented down here.
 
                 } else if (choice == 3) {
+
                     System.out.println("Exiting...");
                     isActive = false;
 
                 } else {
+
                     System.out.println("\nInvalid input.\n");
                 }
 
             } else {
+
                 System.out.println("Please enter a number.");
                 keyboard.nextLine(); // clears the invalid input
+
             }
         }
     }
+
+
 
 
     public static String encrypt(String inputString) throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException, InvalidAlgorithmParameterException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException {
@@ -134,5 +143,6 @@ public class Main {
         return null; // return nothing as a result.
         }
     }
+}
 
 
