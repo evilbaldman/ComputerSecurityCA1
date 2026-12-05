@@ -28,7 +28,7 @@ public class Main {
     public static void main(String [] args) throws IOException, InvalidAlgorithmParameterException, NoSuchPaddingException, IllegalBlockSizeException, NoSuchAlgorithmException, InvalidKeySpecException, BadPaddingException, InvalidKeyException {
         Scanner keyboard = new Scanner(System.in);
 
-        int choice;
+        int choice = 0;
         boolean isActive = true;
 
         while (isActive) {
@@ -94,36 +94,63 @@ public class Main {
 
                 } else if (choice == 2) {
 
-                    System.out.println("You have chosen decryption. Type what you want to be decrypted");
+                    System.out.println("You have chosen decryption.");
                     System.out.println("Type the name of the file you wish to decrypt below");
 
                     String chosenFileName = keyboard.nextLine();
                     File fileName = new File(chosenFileName);
 
-                    // again same idea would be implemented down here.
+                    // check whether the file actually exists or not
+                    if (!fileName.exists() || !fileName.isFile()) {
 
-                } else if (choice == 3) {
+                        System.out.println("File not found. Please check the filename.");
 
-                    System.out.println("Exiting...");
-                    isActive = false;
+                    } else if (!chosenFileName.toLowerCase().endsWith(".txt")) {
 
-                } else {
+                        System.out.println("Please select a txt file.");
 
-                    System.out.println("\nInvalid input.\n");
+                    } else {
+
+                        // read the file
+                        Scanner fileReader = new Scanner(fileName, StandardCharsets.UTF_8);
+                        String encryptedString = "";
+
+                        while (fileReader.hasNextLine()) {
+                            encryptedString = encryptedString + fileReader.nextLine();
+                        }
+
+                        // decrypting the text using the decryption method
+                        String decryptedText = decrypt(encryptedString);
+
+                        if (decryptedText != null) {
+                            System.out.println("\n Raw text:");
+                            System.out.println(encryptedString);
+
+                            System.out.println("\n Decrypted text:");
+                            System.out.println(decryptedText);
+                        }
+                    }
                 }
 
-            } else {
+                    else if (choice == 3) {
+                    isActive = false;
+                    System.out.println("Exiting...");
 
-                System.out.println("Please enter a number.");
-                keyboard.nextLine(); // clears the invalid input
-
+                } else{
+                    System.out.println("\nInvalid input.\n");
             }
+            }
+        else {
+
+            System.out.println("Please enter a number.");
+            keyboard.nextLine(); // clears the invalid input
         }
+
+    }
     }
 
 
-
-
+    // encryption method
     public static String encrypt(String inputString) throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException, InvalidAlgorithmParameterException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException {
         // creating the byte array
         try {
@@ -153,6 +180,36 @@ public class Main {
         return null; // return nothing as a result.
         }
     }
+
+
+    // decryption method
+    public static String decrypt(String encryptedString) {
+    try {
+        // creating the same iv used for encryption
+        byte[] iv = new byte[16];
+        IvParameterSpec ivspec = new IvParameterSpec(iv);
+
+        // generating the secret key using the same key and salt
+        SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+        KeySpec spec = new PBEKeySpec(SECRET_KEY.toCharArray(), SALT.getBytes(), 65536, 256);
+        SecretKey tmp = factory.generateSecret(spec);
+        SecretKeySpec secretKey = new SecretKeySpec(tmp.getEncoded(), "AES");
+
+        // setting up the cipher to decrypt using AES
+        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+        cipher.init(Cipher.DECRYPT_MODE, secretKey, ivspec);
+
+        // decoding the encrypted text
+        byte[] decodedText = Base64.getDecoder().decode(encryptedString);
+
+        // decrypting the text and converting it back into a string
+        return new String(cipher.doFinal(decodedText), StandardCharsets.UTF_8);
+
+    } catch (Exception e) {
+        System.out.println("Error during decryption: " + e.getMessage());
+        return null;
+    }
+}
 }
 
 
